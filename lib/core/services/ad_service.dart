@@ -6,7 +6,10 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../config/ad_config.dart';
 import 'storage_service.dart';
 
-/// Respectful, frequency-capped AdMob manager with UMP/GDPR consent scaffolding.
+enum RewardedAdStatus { loading, ready, unavailable }
+
+/// Respectful, frequency-capped AdMob manager (100% ads-only, no IAP)
+/// with UMP/GDPR consent scaffolding and reactive rewarded ad readiness.
 class AdService {
   AdService(this._storage);
 
@@ -19,7 +22,11 @@ class AdService {
   RewardedAd? _rewardedAd;
   AppOpenAd? _appOpenAd;
 
+  final ValueNotifier<RewardedAdStatus> rewardedStatus =
+      ValueNotifier<RewardedAdStatus>(RewardedAdStatus.loading);
+
   bool get isInitialized => _initialized;
+  bool get isRewardedReady => _rewardedAd != null;
 
   /// Initializes UMP consent info (GDPR/Play Store compliant) and MobileAds SDK.
   Future<void> initialize() async {
@@ -33,11 +40,11 @@ class AdService {
       preloadAppOpen();
     } catch (e) {
       debugPrint('AdService initialization skipped/failed: $e');
+      rewardedStatus.value = RewardedAdStatus.unavailable;
     }
   }
 
-  /// UMP consent scaffolding. In production, configure your GDPR/CPRA message
-  /// in AdMob Console -> Privacy & messaging.
+  /// UMP consent scaffolding. Configure GDPR/CPRA form in AdMob Console.
   Future<void> _requestConsentIfRequired() async {
     final completer = Completer<void>();
     try {
@@ -112,6 +119,7 @@ class AdService {
         !cooldownPassed ||
         _isShowingFullScreenAd ||
         _interstitialAd == null) {
+      if (_interstitialAd == null) preloadInterstitial();
       return;
     }
 
@@ -122,23 +130,25 @@ class AdService {
 
   void preloadRewarded() {
     if (!_initialized || _rewardedAd != null) return;
+    rewardedStatus.value = RewardedAdStatus.loading;
     RewardedAd.load(
       adUnitId: AdConfig.androidRewardedId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
           _rewardedAd = ad;
+          rewardedStatus.value = RewardedAdStatus.ready;
         },
         onAdFailedToLoad: (error) {
           debugPrint('Rewarded ad failed to load: ${error.message}');
           _rewardedAd = null;
+          rewardedStatus.value = RewardedAdStatus.unavailable;
         },
       ),
     );
   }
 
-  /// Shows optional Rewarded Ad with clear user consent.
-  /// Returns `true` if user earned the reward (or fallback demo unlock if offline test ad unavailable).
+  /// Shows optional Rewarded Ad with clear user consent and grants reward callback.
   Future<bool> showRewardedUnlock({
     required String featureId,
     required VoidCallback onUnlocked,
@@ -211,6 +221,7 @@ class AdService {
     if (_storage.isFirstTimeUser ||
         _isShowingFullScreenAd ||
         _appOpenAd == null) {
+      if (_appOpenAd == null && _initialized) preloadAppOpen();
       return;
     }
     final nowMs = DateTime.now().millisecondsSinceEpoch;
@@ -241,5 +252,6 @@ class AdService {
     _interstitialAd?.dispose();
     _rewardedAd?.dispose();
     _appOpenAd?.dispose();
+    rewardedStatus.dispose();
   }
 }

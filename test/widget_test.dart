@@ -60,8 +60,13 @@ void main() {
     expect(storage.isRewardedFeatureUnlocked('ultra_clean'), isTrue);
   });
 
-  testWidgets('SonicClearApp renders splash screen and transitions cleanly',
+  testWidgets('Splash -> Onboarding renders cleanly on compact 360x640 screen',
       (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     SharedPreferences.setMockInitialValues({'isFirstTimeUser': true});
     final prefs = await SharedPreferences.getInstance();
     final storage = StorageService(prefs);
@@ -78,9 +83,60 @@ void main() {
     await tester.pump();
 
     expect(find.text('SonicClear'), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 1600));
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 1700));
+    await tester.pump(const Duration(milliseconds: 450));
     expect(find.text('Instant Water Eject'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('MainShell 4 tabs render without overflow at 360x640 (German) and exclude IAP',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({
+      'isFirstTimeUser': false,
+      'selectedLanguage': 'de',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final storage = StorageService(prefs);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storageServiceProvider.overrideWithValue(storage),
+          adServiceProvider.overrideWithValue(_NoopAdService(storage)),
+        ],
+        child: const SonicClearApp(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1700));
+    await tester.pump(const Duration(milliseconds: 450));
+
+    // Tab 0: Clean
+    expect(find.text('Reinigen'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Tab 1: Tools
+    await tester.tap(find.text('Tools'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Manuell & Tools'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Tab 2: History
+    await tester.tap(find.text('Verlauf'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Verlauf & Tipps'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Tab 3: Settings (confirm 100% ads-only — no Remove Ads / IAP row)
+    await tester.tap(find.text('Einstellungen'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Werbung entfernen'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }
 
@@ -88,7 +144,9 @@ class _NoopAdService extends AdService {
   _NoopAdService(super.storage);
 
   @override
-  Future<void> initialize() async {}
+  Future<void> initialize() async {
+    rewardedStatus.value = RewardedAdStatus.ready;
+  }
 
   @override
   Future<void> maybeShowAppOpen() async {}

@@ -1,11 +1,13 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_localizations.dart';
 import '../../core/services/app_providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../shell/main_shell.dart';
@@ -26,9 +28,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1100),
+      duration: const Duration(milliseconds: 1200),
     )..repeat(reverse: true);
     _scaleAnim = Tween<double>(begin: 0.96, end: 1.04).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
@@ -44,10 +47,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final storage = ref.read(storageServiceProvider);
     final adService = ref.read(adServiceProvider);
 
-    // Initialize AdMob + UMP consent alongside a minimal splash pause.
     await Future.wait([
       adService.initialize(),
-      Future<void>.delayed(const Duration(milliseconds: 1500)),
+      Future<void>.delayed(const Duration(milliseconds: 1600)),
     ]);
 
     if (!mounted) return;
@@ -58,7 +60,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           pageBuilder: (_, _, _) => const OnboardingScreen(),
           transitionsBuilder: (_, animation, _, child) =>
               FadeTransition(opacity: animation, child: child),
-          transitionDuration: const Duration(milliseconds: 300),
+          transitionDuration: const Duration(milliseconds: 320),
         ),
       );
     } else {
@@ -67,10 +69,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           pageBuilder: (_, _, _) => const MainShell(),
           transitionsBuilder: (_, animation, _, child) =>
               FadeTransition(opacity: animation, child: child),
-          transitionDuration: const Duration(milliseconds: 300),
+          transitionDuration: const Duration(milliseconds: 320),
         ),
       );
-      // Respectful App Open ad (never shown during first-ever onboarding).
       unawaited(adService.maybeShowAppOpen());
     }
   }
@@ -85,75 +86,115 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Spacer(flex: 3),
-              AnimatedBuilder(
-                animation: _pulseController,
-                builder: (context, child) {
-                  return Transform.scale(
-                    scale: _scaleAnim.value,
-                    child: child,
-                  );
-                },
-                child: Container(
-                  width: 148,
-                  height: 148,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.surface,
-                    border: Border.all(color: AppColors.border, width: 1.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.14),
-                        blurRadius: 28,
-                        offset: const Offset(0, 10),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        backgroundColor: AppColors.accent,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/images/splash_bg.png',
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+            ),
+            // Subtle bottom radial/linear depth so white branding pops cleanly
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x140F172A),
+                    Color(0x000F172A),
+                    Color(0x520F172A),
+                  ],
+                  stops: [0.0, 0.55, 1.0],
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Spacer(flex: 3),
+                    AnimatedBuilder(
+                      animation: _pulseController,
+                      builder: (context, child) => Transform.scale(
+                        scale: _scaleAnim.value,
+                        child: child,
                       ),
-                    ],
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Image.asset(
-                    'assets/images/splash_logo.png',
-                    fit: BoxFit.cover,
-                  ),
+                      child: Container(
+                        width: 118,
+                        height: 118,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.55),
+                            width: 2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.25),
+                              blurRadius: 28,
+                              offset: const Offset(0, 12),
+                            ),
+                          ],
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Image.asset(
+                          'assets/icon/app_icon.png',
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      l10n.t('app_name'),
+                      textAlign: TextAlign.center,
+                      style: AppTypography.displayLarge.copyWith(
+                        fontSize: 34,
+                        color: Colors.white,
+                        letterSpacing: -0.8,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.t('app_tagline'),
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: Colors.white.withValues(alpha: 0.88),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const Spacer(flex: 3),
+                    FadeTransition(
+                      opacity: Tween<double>(begin: 0.45, end: 1.0)
+                          .animate(_fadeAnim),
+                      child: const SizedBox(
+                        width: 26,
+                        height: 26,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                  ],
                 ),
               ),
-              const SizedBox(height: 28),
-              Text(
-                l10n.t('app_name'),
-                style: AppTypography.displayLarge.copyWith(
-                  fontSize: 30,
-                  letterSpacing: -0.7,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.t('app_tagline'),
-                style: AppTypography.bodyLarge.copyWith(
-                  color: AppColors.inkTertiary,
-                ),
-              ),
-              const Spacer(flex: 3),
-              FadeTransition(
-                opacity: Tween<double>(begin: 0.35, end: 0.9).animate(_fadeAnim),
-                child: const SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.4,
-                    valueColor:
-                        AlwaysStoppedAnimation<Color>(AppColors.primary),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 36),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

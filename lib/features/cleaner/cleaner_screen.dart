@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/models/cleaning_mode.dart';
 import '../../core/models/cleaning_record.dart';
+import '../../core/services/ad_service.dart';
 import '../../core/services/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -222,31 +223,80 @@ class _CleanerScreenState extends ConsumerState<CleanerScreen> {
 
   Future<void> _promptRewardedUnlock(CleaningMode mode) async {
     final l10n = AppLocalizations.of(context);
+    final adService = ref.read(adServiceProvider);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
-        title: Text(l10n.t(mode.titleKey), style: AppTypography.titleLarge),
-        content: Text(
-          '${l10n.t('watch_ad_unlock')} (${mode.freqRangeLabel}, ${mode.durationSeconds}s).',
-          style: AppTypography.bodyMedium,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.t('cancel')),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.t('unlock')),
-          ),
-        ],
+      builder: (ctx) => ValueListenableBuilder(
+        valueListenable: adService.rewardedStatus,
+        builder: (context, status, _) {
+          final isReady = status == RewardedAdStatus.ready;
+          final isLoading = status == RewardedAdStatus.loading;
+          return AlertDialog(
+            backgroundColor: AppColors.surface,
+            shape: RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
+            title: Text(l10n.t(mode.titleKey), style: AppTypography.titleLarge),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${l10n.t('watch_ad_unlock')} (${mode.freqRangeLabel}, ${mode.durationSeconds}s).',
+                  style: AppTypography.bodyMedium,
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    if (isLoading)
+                      const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    else
+                      Icon(
+                        isReady
+                            ? Icons.check_circle_rounded
+                            : Icons.info_outline_rounded,
+                        size: 16,
+                        color: isReady ? AppColors.success : AppColors.warning,
+                      ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        isReady
+                            ? 'Rewarded ad ready to play'
+                            : isLoading
+                                ? 'Loading short ad...'
+                                : 'Ad unavailable offline — tap retry',
+                        style: AppTypography.bodySmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: Text(l10n.t('cancel')),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (!isReady) {
+                    adService.preloadRewarded();
+                  }
+                  Navigator.of(ctx).pop(isReady);
+                },
+                child: Text(isReady ? l10n.t('unlock') : 'Retry'),
+              ),
+            ],
+          );
+        },
       ),
     );
     if (confirmed != true || !mounted) return;
 
-    await ref.read(adServiceProvider).showRewardedUnlock(
+    await adService.showRewardedUnlock(
       featureId: mode.id,
       onUnlocked: () {
         ref.read(rewardedUnlockTickProvider.notifier).state++;
@@ -294,21 +344,27 @@ class _CleanerScreenState extends ConsumerState<CleanerScreen> {
             // Header row
             Row(
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.t('app_name'),
-                      style: AppTypography.headlineMedium,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.t('app_tagline'),
-                      style: AppTypography.bodySmall,
-                    ),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.t('app_name'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.headlineMedium,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.t('app_tagline'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodySmall,
+                      ),
+                    ],
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 12),
                 InkWell(
                   borderRadius: AppRadius.pillAll,
                   onTap: _boostVolume,
@@ -503,7 +559,7 @@ class _CleanerScreenState extends ConsumerState<CleanerScreen> {
                 crossAxisCount: 2,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 1.38,
+                mainAxisExtent: 120,
               ),
               itemBuilder: (context, index) {
                 final mode = CleaningMode.values[index];

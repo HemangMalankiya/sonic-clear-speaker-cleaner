@@ -47,8 +47,12 @@ class SectionCard extends StatelessWidget {
 
     return Container(
       decoration: decoration,
-      padding: padding,
-      child: child,
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: AppRadius.lgAll,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(padding: padding, child: child),
+      ),
     );
   }
 }

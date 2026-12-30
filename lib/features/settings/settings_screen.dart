@@ -44,27 +44,6 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  void _showRemoveAdsPlaceholder(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
-        title: Text('Remove Ads', style: AppTypography.titleLarge),
-        content: Text(
-          'In-app billing is ready to connect via Google Play Billing Library (in_app_purchase) once your product SKU is created in Play Console.',
-          style: AppTypography.bodyMedium,
-        ),
-        actions: [
-          ElevatedButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Got it'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -121,18 +100,11 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
 
-            // Support & monetization section
+            // Support & legal section (100% free, ads-supported — no IAP)
             SectionCard(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Column(
                 children: [
-                  _SettingsTile(
-                    icon: Icons.block_rounded,
-                    title: l10n.t('setting_remove_ads'),
-                    subtitle: l10n.t('setting_remove_ads_sub'),
-                    onTap: () => _showRemoveAdsPlaceholder(context),
-                  ),
-                  const Divider(height: 1, indent: 64),
                   _SettingsTile(
                     icon: Icons.star_outline_rounded,
                     title: l10n.t('setting_rate'),
@@ -158,7 +130,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
 
-            // About footer card
+            // About footer card with uploaded app icon
             SectionCard(
               padding: const EdgeInsets.all(16),
               child: Row(
@@ -166,9 +138,9 @@ class SettingsScreen extends ConsumerWidget {
                   ClipRRect(
                     borderRadius: AppRadius.smAll,
                     child: Image.asset(
-                      'assets/icons/app_icon.png',
-                      width: 44,
-                      height: 44,
+                      'assets/icon/app_icon.png',
+                      width: 46,
+                      height: 46,
                       fit: BoxFit.cover,
                     ),
                   ),
@@ -179,10 +151,16 @@ class SettingsScreen extends ConsumerWidget {
                       children: [
                         Text(
                           'SonicClear: Speaker & Water Eject',
-                          style: AppTypography.titleMedium.copyWith(fontSize: 15),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              AppTypography.titleMedium.copyWith(fontSize: 15),
                         ),
+                        const SizedBox(height: 2),
                         Text(
                           'v1.0.0 (1)   ${AdConfig.packageName}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: AppTypography.bodySmall,
                         ),
                       ],
@@ -227,9 +205,16 @@ class _SettingsTile extends StatelessWidget {
       ),
       title: Text(
         title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: AppTypography.titleMedium.copyWith(fontSize: 15),
       ),
-      subtitle: Text(subtitle, style: AppTypography.bodySmall),
+      subtitle: Text(
+        subtitle,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: AppTypography.bodySmall,
+      ),
       trailing: const Icon(
         Icons.chevron_right_rounded,
         color: AppColors.inkTertiary,
@@ -268,9 +253,16 @@ class _SwitchSettingsTile extends StatelessWidget {
       ),
       title: Text(
         title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: AppTypography.titleMedium.copyWith(fontSize: 15),
       ),
-      subtitle: Text(subtitle, style: AppTypography.bodySmall),
+      subtitle: Text(
+        subtitle,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: AppTypography.bodySmall,
+      ),
       trailing: Switch(value: value, onChanged: onChanged),
     );
   }

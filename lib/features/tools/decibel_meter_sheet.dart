@@ -24,9 +24,16 @@ class _DecibelMeterSheetState extends ConsumerState<DecibelMeterSheet> {
   DecibelReading _reading = const DecibelReading();
   bool _running = false;
   String? _statusMessage;
+  late final AudioService _audioService;
+
+  @override
+  void initState() {
+    super.initState();
+    _audioService = ref.read(audioServiceProvider);
+  }
 
   Future<void> _toggleMeter() async {
-    final audio = ref.read(audioServiceProvider);
+    final audio = _audioService;
     if (_running) {
       await audio.stopDecibelMeter();
       await _sub?.cancel();
@@ -110,7 +117,7 @@ class _DecibelMeterSheetState extends ConsumerState<DecibelMeterSheet> {
   @override
   void dispose() {
     _sub?.cancel();
-    ref.read(audioServiceProvider).stopDecibelMeter();
+    _audioService.stopDecibelMeter();
     super.dispose();
   }
 
@@ -124,11 +131,13 @@ class _DecibelMeterSheetState extends ConsumerState<DecibelMeterSheet> {
             ? AppColors.warning
             : AppColors.primary;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
           Container(
             width: 40,
             height: 4,
@@ -218,7 +227,8 @@ class _DecibelMeterSheetState extends ConsumerState<DecibelMeterSheet> {
           ),
         ],
       ),
-    );
+    ),
+  );
   }
 }
 

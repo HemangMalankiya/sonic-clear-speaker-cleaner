@@ -52,7 +52,9 @@ class _AcousticWaveRingState extends State<AcousticWaveRing>
   @override
   Widget build(BuildContext context) {
     final displayHz = widget.frequencyHz.round();
-    final size = 254.0;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final size = (screenWidth * 0.64).clamp(210.0, 260.0);
+    final innerBase = size * 0.70;
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -78,8 +80,9 @@ class _AcousticWaveRingState extends State<AcousticWaveRing>
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 280),
                     curve: Curves.easeOutCubic,
-                    width: widget.isActive ? 168 : 178,
-                    height: widget.isActive ? 168 : 178,
+                    width: widget.isActive ? innerBase - 8 : innerBase,
+                    height: widget.isActive ? innerBase - 8 : innerBase,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: AppColors.surface,
@@ -106,39 +109,43 @@ class _AcousticWaveRingState extends State<AcousticWaveRing>
                           widget.isActive
                               ? Icons.stop_rounded
                               : Icons.water_drop_rounded,
-                          size: 30,
+                          size: 28,
                           color: widget.isActive
                               ? AppColors.danger
                               : AppColors.primary,
                         ),
-                        const SizedBox(height: 6),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              '$displayHz',
-                              style: AppTypography.metricLarge.copyWith(
-                                fontSize: 38,
-                                color: AppColors.inkPrimary,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Hz',
-                              style: AppTypography.titleMedium.copyWith(
-                                color: AppColors.inkTertiary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
                         const SizedBox(height: 4),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                '$displayHz',
+                                style: AppTypography.metricLarge.copyWith(
+                                  fontSize: 36,
+                                  color: AppColors.inkPrimary,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Hz',
+                                style: AppTypography.titleMedium.copyWith(
+                                  color: AppColors.inkTertiary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 3),
                         Text(
                           widget.statusLabel,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
                           style: AppTypography.bodySmall.copyWith(
                             color: widget.isActive
                                 ? AppColors.primaryDark

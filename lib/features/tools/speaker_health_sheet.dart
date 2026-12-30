@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/cleaning_mode.dart';
 import '../../core/services/app_providers.dart';
+import '../../core/services/audio_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
@@ -54,9 +55,16 @@ class _SpeakerHealthSheetState extends ConsumerState<SpeakerHealthSheet> {
 
   final Map<String, bool> _checked = {};
   String? _playingId;
+  late final AudioService _audioService;
+
+  @override
+  void initState() {
+    super.initState();
+    _audioService = ref.read(audioServiceProvider);
+  }
 
   Future<void> _playCheckTone(_CheckItem item) async {
-    final audio = ref.read(audioServiceProvider);
+    final audio = _audioService;
     if (_playingId == item.id) {
       await audio.stopAudio();
       setState(() => _playingId = null);
@@ -74,7 +82,7 @@ class _SpeakerHealthSheetState extends ConsumerState<SpeakerHealthSheet> {
 
   @override
   void dispose() {
-    ref.read(audioServiceProvider).stopAudio();
+    _audioService.stopAudio();
     super.dispose();
   }
 
@@ -83,12 +91,14 @@ class _SpeakerHealthSheetState extends ConsumerState<SpeakerHealthSheet> {
     final passedCount = _checked.values.where((v) => v).length;
     final allPassed = passedCount == _items.length;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Center(
             child: Container(
               width: 40,
@@ -218,6 +228,7 @@ class _SpeakerHealthSheetState extends ConsumerState<SpeakerHealthSheet> {
           ),
         ],
       ),
-    );
+    ),
+  );
   }
 }

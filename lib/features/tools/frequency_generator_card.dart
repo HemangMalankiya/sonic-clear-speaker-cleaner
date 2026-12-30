@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/models/cleaning_mode.dart';
 import '../../core/services/app_providers.dart';
+import '../../core/services/audio_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
@@ -25,6 +26,13 @@ class _FrequencyGeneratorCardState
   WaveformType _waveform = WaveformType.sine;
   bool _vibrateSync = false;
   bool _isPlaying = false;
+  late final AudioService _audioService;
+
+  @override
+  void initState() {
+    super.initState();
+    _audioService = ref.read(audioServiceProvider);
+  }
 
   double get _frequency => _posToHz(_sliderPos);
 
@@ -58,7 +66,7 @@ class _FrequencyGeneratorCardState
   static double _ln(double x) => _dartLn(x);
 
   Future<void> _togglePlayback() async {
-    final audio = ref.read(audioServiceProvider);
+    final audio = _audioService;
     if (_isPlaying) {
       await audio.stopAudio();
       setState(() => _isPlaying = false);
@@ -77,35 +85,35 @@ class _FrequencyGeneratorCardState
   void _onFrequencyChanged(double newPos) {
     setState(() => _sliderPos = newPos);
     if (_isPlaying) {
-      ref.read(audioServiceProvider).updateManualParams(frequency: _frequency);
+      _audioService.updateManualParams(frequency: _frequency);
     }
   }
 
   void _setQuickHz(double hz) {
     setState(() => _sliderPos = _hzToPos(hz));
     if (_isPlaying) {
-      ref.read(audioServiceProvider).updateManualParams(frequency: hz);
+      _audioService.updateManualParams(frequency: hz);
     }
   }
 
   void _onWaveformSelected(WaveformType wave) {
     setState(() => _waveform = wave);
     if (_isPlaying) {
-      ref.read(audioServiceProvider).updateManualParams(waveform: wave);
+      _audioService.updateManualParams(waveform: wave);
     }
   }
 
   void _onVibrateToggled(bool value) {
     setState(() => _vibrateSync = value);
     if (_isPlaying) {
-      ref.read(audioServiceProvider).updateManualParams(vibrate: value);
+      _audioService.updateManualParams(vibrate: value);
     }
   }
 
   @override
   void dispose() {
     if (_isPlaying) {
-      ref.read(audioServiceProvider).stopAudio();
+      _audioService.stopAudio();
     }
     super.dispose();
   }
@@ -168,8 +176,10 @@ class _FrequencyGeneratorCardState
             max: 1,
             onChanged: _onFrequencyChanged,
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            runSpacing: 6,
             children: [
               for (final preset in const [165.0, 440.0, 1000.0, 8000.0])
                 InkWell(

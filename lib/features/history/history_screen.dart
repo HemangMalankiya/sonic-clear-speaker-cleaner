@@ -148,11 +148,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             // Cleaning log header
             Row(
               children: [
-                Text(
-                  l10n.t('history_log_title'),
-                  style: AppTypography.titleLarge,
+                Expanded(
+                  child: Text(
+                    l10n.t('history_log_title'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.titleLarge,
+                  ),
                 ),
-                const Spacer(),
                 if (history.isNotEmpty)
                   TextButton(
                     onPressed: () =>

@@ -23,4 +23,6 @@ android/app/*.keystore
 .DS_Store
 Thumbs.db
 *.log
+*.apk
+*.aab
 drive_export/
