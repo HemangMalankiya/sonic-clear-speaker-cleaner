@@ -1,14 +1,17 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonic_clear/app.dart';
+import 'package:sonic_clear/core/config/ad_config.dart';
 import 'package:sonic_clear/core/localization/app_localizations.dart';
 import 'package:sonic_clear/core/models/app_language.dart';
 import 'package:sonic_clear/core/models/cleaning_record.dart';
 import 'package:sonic_clear/core/services/ad_service.dart';
 import 'package:sonic_clear/core/services/app_providers.dart';
 import 'package:sonic_clear/core/services/storage_service.dart';
+import 'package:sonic_clear/features/settings/settings_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -193,6 +196,72 @@ void main() {
 
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+  });
+
+  testWidgets('Settings Privacy Policy tile launches live Google Sites URL',
+      (tester) async {
+    expect(
+      AdConfig.privacyPolicyUrl,
+      'https://sites.google.com/view/sonicclear-speaker-water-eject/home',
+    );
+    expect(AdConfig.supportEmail, 'hsmalankiya26@gmail.com');
+
+    final launchedUrls = <String>[];
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'launch' || call.method == 'launchUrl') {
+        final args = call.arguments as Map<dynamic, dynamic>;
+        launchedUrls.add(args['url'] as String);
+        return true;
+      }
+      if (call.method == 'canLaunch') return true;
+      return null;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    SharedPreferences.setMockInitialValues({
+      'isFirstTimeUser': false,
+      'selectedLanguage': 'en',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final storage = StorageService(prefs);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storageServiceProvider.overrideWithValue(storage),
+          adServiceProvider.overrideWithValue(_NoopAdService(storage)),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: const SettingsScreen(),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final privacyFinder = find.text('Privacy Policy');
+    await tester.ensureVisible(privacyFinder);
+    await tester.tap(privacyFinder);
+    await tester.pumpAndSettle();
+
+    expect(
+      launchedUrls,
+      contains(
+        'https://sites.google.com/view/sonicclear-speaker-water-eject/home',
+      ),
+    );
+    expect(find.textContaining('Could not open link'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }
 

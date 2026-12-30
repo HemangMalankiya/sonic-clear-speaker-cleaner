@@ -72,7 +72,7 @@ flutter build appbundle --release
 1. Copy `android/key.properties.example` to `android/key.properties` and add your upload keystore credentials.
 2. Replace the AdMob **TEST** Application ID in `android/app/src/main/AndroidManifest.xml`.
 3. Replace the AdMob **TEST** Ad Unit IDs in `lib/core/config/ad_config.dart`.
-4. Replace `privacyPolicyUrl` in `lib/core/config/ad_config.dart` with your hosted Privacy Policy URL.
+4. Privacy Policy URL is set to `https://sites.google.com/view/sonicclear-speaker-water-eject/home` in `lib/core/config/ad_config.dart`.
 5. Configure your GDPR/CPRA message in AdMob Console → **Privacy & messaging**.
 6. Complete Play Console Data Safety form (declare `RECORD_AUDIO` for on-device dB metering and AdMob SDK data types).
 

@@ -74,10 +74,11 @@ class AdConfig {
   /// Duration for which a Rewarded-unlocked preset stays available (minutes).
   static const int rewardedUnlockMinutes = 30;
 
-  // App metadata & links (replace privacyPolicyUrl before Play Store upload)
+  // App metadata & links
   static const String packageName = 'com.lmdevops.sonicclear';
+  static const String supportEmail = 'hsmalankiya26@gmail.com';
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.lmdevops.sonicclear';
   static const String privacyPolicyUrl =
-      'https://lmdevops.example.com/sonicclear/privacy-policy';
+      'https://sites.google.com/view/sonicclear-speaker-water-eject/home';
 }

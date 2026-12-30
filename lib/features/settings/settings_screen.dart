@@ -22,10 +22,13 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _openUrl(BuildContext context, String url) async {
     final uri = Uri.parse(url);
     try {
-      final launched = await launchUrl(
+      var launched = await launchUrl(
         uri,
         mode: LaunchMode.externalApplication,
       );
+      if (!launched) {
+        launched = await launchUrl(uri, mode: LaunchMode.platformDefault);
+      }
       if (!launched && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Could not open link: $url')),
@@ -34,7 +37,7 @@ class SettingsScreen extends ConsumerWidget {
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Link ready for production: $url')),
+          SnackBar(content: Text('Could not open link: $url')),
         );
       }
     }
