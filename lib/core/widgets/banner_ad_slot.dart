@@ -97,23 +97,27 @@ class _BannerAdSlotState extends State<BannerAdSlot> {
       final AdSize requestedSize;
       final String adUnitId;
 
+      final isBottomDock = widget.placement == BannerAdPlacement.bottomDock;
+
       if (useStandard) {
         requestedSize = AdSize.banner; // Guaranteed 320x50 compact banner
-        adUnitId = AdConfig.androidStandardBannerId;
-      } else if (widget.placement == BannerAdPlacement.bottomDock) {
+        adUnitId = isBottomDock
+            ? AdConfig.bottomBannerFallbackId
+            : AdConfig.inlineBannerFallbackId;
+      } else if (isBottomDock) {
         // Strictly capped compact height (56dp max) so it never dominates the viewport
         requestedSize = AdSize.getInlineAdaptiveBannerAdSize(
           availableWidth,
           56,
         );
-        adUnitId = AdConfig.androidBannerId;
+        adUnitId = AdConfig.bottomBannerId;
       } else {
         // Inline card banner capped cleanly at 68dp for balanced density across screens
         requestedSize = AdSize.getInlineAdaptiveBannerAdSize(
           availableWidth,
           68,
         );
-        adUnitId = AdConfig.androidBannerId;
+        adUnitId = AdConfig.inlineBannerId;
       }
 
       late final BannerAd banner;

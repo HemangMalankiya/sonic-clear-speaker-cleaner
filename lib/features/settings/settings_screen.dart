@@ -187,7 +187,7 @@ class SettingsScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'v1.0.3 (4)   ${AdConfig.packageName}',
+                            'v1.0.4 (5)   ${AdConfig.packageName}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.bodySmall,
