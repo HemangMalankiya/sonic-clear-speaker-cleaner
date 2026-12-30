@@ -9,6 +9,7 @@ import '../../core/services/app_providers.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/banner_ad_slot.dart';
+import '../../core/widgets/floating_nav_bar.dart';
 import '../cleaner/cleaner_screen.dart';
 import '../history/history_screen.dart';
 import '../settings/settings_screen.dart';
@@ -60,7 +61,7 @@ class _MainShellState extends ConsumerState<MainShell>
 
   void _onDestinationSelected(int index) {
     if (index == _selectedIndex) return;
-    ref.read(audioServiceProvider).stopAudio();
+    _audioService.stopAudio();
     setState(() => _selectedIndex = index);
   }
 
@@ -84,45 +85,41 @@ class _MainShellState extends ConsumerState<MainShell>
         },
         child: Scaffold(
           backgroundColor: AppColors.background,
-          body: IndexedStack(
-            index: _selectedIndex,
-            children: _pages,
-          ),
-          bottomNavigationBar: Column(
-            mainAxisSize: MainAxisSize.min,
+          body: Stack(
             children: [
-              const BannerAdSlot(),
-              Container(
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(
-                    top: BorderSide(color: AppColors.border, width: 1),
-                  ),
-                ),
+              IndexedStack(
+                index: _selectedIndex,
+                children: _pages,
+              ),
+              // Detached floating pill navigation bar hovering cleanly above BannerAdSlot
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
                 child: SafeArea(
                   top: false,
-                  child: NavigationBar(
+                  child: FloatingNavBar(
                     selectedIndex: _selectedIndex,
-                    onDestinationSelected: _onDestinationSelected,
-                    destinations: [
-                      NavigationDestination(
-                        icon: const Icon(Icons.water_drop_outlined),
-                        selectedIcon: const Icon(Icons.water_drop_rounded),
+                    onSelected: _onDestinationSelected,
+                    items: [
+                      FloatingNavItem(
+                        icon: Icons.water_drop_outlined,
+                        activeIcon: Icons.water_drop_rounded,
                         label: l10n.t('nav_clean'),
                       ),
-                      NavigationDestination(
-                        icon: const Icon(Icons.tune_rounded),
-                        selectedIcon: const Icon(Icons.tune_rounded),
+                      FloatingNavItem(
+                        icon: Icons.tune_rounded,
+                        activeIcon: Icons.tune_rounded,
                         label: l10n.t('nav_tools'),
                       ),
-                      NavigationDestination(
-                        icon: const Icon(Icons.history_rounded),
-                        selectedIcon: const Icon(Icons.history_rounded),
+                      FloatingNavItem(
+                        icon: Icons.history_rounded,
+                        activeIcon: Icons.history_rounded,
                         label: l10n.t('nav_history'),
                       ),
-                      NavigationDestination(
-                        icon: const Icon(Icons.settings_outlined),
-                        selectedIcon: const Icon(Icons.settings_rounded),
+                      FloatingNavItem(
+                        icon: Icons.settings_outlined,
+                        activeIcon: Icons.settings_rounded,
                         label: l10n.t('nav_settings'),
                       ),
                     ],
@@ -130,6 +127,11 @@ class _MainShellState extends ConsumerState<MainShell>
                 ),
               ),
             ],
+          ),
+          // Anchored adaptive Banner Ad strictly separated below the floating dock inside SafeArea
+          bottomNavigationBar: const SafeArea(
+            top: false,
+            child: BannerAdSlot(),
           ),
         ),
       ),

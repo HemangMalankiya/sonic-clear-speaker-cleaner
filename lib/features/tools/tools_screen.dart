@@ -10,7 +10,9 @@ import '../../core/services/app_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/gradient_button.dart';
 import '../../core/widgets/section_card.dart';
+import '../../core/widgets/staggered_entrance.dart';
 import 'decibel_meter_sheet.dart';
 import 'frequency_generator_card.dart';
 import 'speaker_health_sheet.dart';
@@ -148,6 +150,8 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
             completedAtIso: DateTime.now().toIso8601String(),
           ),
         );
+    // Respectful balanced interstitial every 2nd tool action (if cooldown allows)
+    await ref.read(adServiceProvider).maybeShowInterstitialAfterTool();
   }
 
   void _openDecibelMeter() {
@@ -186,18 +190,33 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+          padding: const EdgeInsets.fromLTRB(
+            20,
+            14,
+            20,
+            AppSpacing.floatingNavClearance,
+          ),
           children: [
-            Text(l10n.t('tools_title'), style: AppTypography.headlineMedium),
+            StaggeredEntrance(
+              index: 0,
+              child: Text(
+                l10n.t('tools_title'),
+                style: AppTypography.headlineMedium,
+              ),
+            ),
             const SizedBox(height: 18),
 
-            const FrequencyGeneratorCard(),
+            const StaggeredEntrance(index: 1, child: FrequencyGeneratorCard()),
             const SizedBox(height: 16),
 
-            const StereoTestCard(),
+            const StaggeredEntrance(index: 2, child: StereoTestCard()),
             const SizedBox(height: 22),
 
-            Text(l10n.t('extras_title'), style: AppTypography.titleLarge),
+            StaggeredEntrance(
+              index: 3,
+              child:
+                  Text(l10n.t('extras_title'), style: AppTypography.titleLarge),
+            ),
             const SizedBox(height: 12),
             IntrinsicHeight(
               child: Row(
@@ -210,18 +229,10 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceTinted,
-                              borderRadius: AppRadius.smAll,
-                            ),
-                            child: const Icon(
-                              Icons.speed_rounded,
-                              color: AppColors.primaryDark,
-                              size: 22,
-                            ),
+                          const GradientIconBadge(
+                            icon: Icons.speed_rounded,
+                            size: 42,
+                            iconSize: 22,
                           ),
                           const SizedBox(height: 12),
                           Text(
@@ -250,18 +261,12 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: AppColors.successSoft,
-                              borderRadius: AppRadius.smAll,
-                            ),
-                            child: const Icon(
-                              Icons.verified_rounded,
-                              color: AppColors.success,
-                              size: 22,
-                            ),
+                          const GradientIconBadge(
+                            icon: Icons.verified_rounded,
+                            size: 42,
+                            iconSize: 22,
+                            tintGradient: AppGradients.emerald,
+                            iconColor: Colors.white,
                           ),
                           const SizedBox(height: 12),
                           Text(
@@ -305,22 +310,11 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                   onTap: () => _runPreset(preset),
                   child: Row(
                     children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: active
-                              ? AppColors.primary
-                              : AppColors.surfaceMuted,
-                          borderRadius: AppRadius.smAll,
-                        ),
-                        child: Icon(
-                          preset.icon,
-                          color: active
-                              ? AppColors.inkInverse
-                              : AppColors.primaryDark,
-                          size: 21,
-                        ),
+                      GradientIconBadge(
+                        icon: preset.icon,
+                        size: 42,
+                        iconSize: 21,
+                        active: active,
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -339,8 +333,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${preset.frequencyHint}  •  ${preset.durationSeconds}s'
-                                  .replaceAll('•', '/'),
+                              '${preset.frequencyHint}  /  ${preset.durationSeconds}s',
                               style: AppTypography.bodySmall.copyWith(
                                 color: AppColors.primaryDark,
                                 fontWeight: FontWeight.w600,

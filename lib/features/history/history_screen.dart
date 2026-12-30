@@ -7,7 +7,10 @@ import '../../core/services/app_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/gradient_button.dart';
+import '../../core/widgets/native_ad_card.dart';
 import '../../core/widgets/section_card.dart';
+import '../../core/widgets/staggered_entrance.dart';
 
 class _WaterRecoveryTip {
   const _WaterRecoveryTip({
@@ -82,29 +85,35 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+          padding: const EdgeInsets.fromLTRB(
+            20,
+            14,
+            20,
+            AppSpacing.floatingNavClearance,
+          ),
           children: [
-            Text(l10n.t('history_title'), style: AppTypography.headlineMedium),
+            StaggeredEntrance(
+              index: 0,
+              child: Text(
+                l10n.t('history_title'),
+                style: AppTypography.headlineMedium,
+              ),
+            ),
             const SizedBox(height: 16),
 
             // Weekly smart reminder toggle
-            SectionCard(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceTinted,
-                      borderRadius: AppRadius.smAll,
+            StaggeredEntrance(
+              index: 1,
+              child: SectionCard(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                child: Row(
+                  children: [
+                    const GradientIconBadge(
+                      icon: Icons.notifications_active_outlined,
+                      size: 40,
+                      iconSize: 20,
                     ),
-                    child: const Icon(
-                      Icons.notifications_active_outlined,
-                      color: AppColors.primaryDark,
-                      size: 20,
-                    ),
-                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -142,6 +151,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   ),
                 ],
               ),
+            ),
             ),
             const SizedBox(height: 22),
 
@@ -244,7 +254,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 );
               }),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
+
+            // Clean, design-matched Native Ad (Medium Card) inside scrollable History list
+            const NativeAdCard(),
+
+            const SizedBox(height: 14),
             Text(l10n.t('tips_title'), style: AppTypography.titleLarge),
             const SizedBox(height: 10),
             ..._tips.map((tip) {

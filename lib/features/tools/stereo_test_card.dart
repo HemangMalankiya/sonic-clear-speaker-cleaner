@@ -29,9 +29,11 @@ class _StereoTestCardState extends ConsumerState<StereoTestCard> {
                   : 440.0,
         );
     await Future<void>.delayed(const Duration(seconds: 3));
-    if (mounted && _activeChannel == channel) {
+    if (!mounted) return;
+    if (_activeChannel == channel) {
       setState(() => _activeChannel = null);
     }
+    await ref.read(adServiceProvider).maybeShowInterstitialAfterTool();
   }
 
   @override
@@ -97,14 +99,17 @@ class _StereoButton extends StatelessWidget {
         borderRadius: AppRadius.mdAll,
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
-            color: active ? AppColors.primary : AppColors.surfaceMuted,
+            gradient: active ? AppGradients.brand : null,
+            color: active ? null : AppColors.surfaceMuted,
             borderRadius: AppRadius.mdAll,
             border: Border.all(
-              color: active ? AppColors.primary : AppColors.border,
+              color: active ? Colors.transparent : AppColors.border,
             ),
+            boxShadow: active ? AppShadows.brandButton : const [],
           ),
           child: Column(
             children: [

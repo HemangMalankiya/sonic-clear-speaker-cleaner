@@ -13,7 +13,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/acoustic_wave_ring.dart';
+import '../../core/widgets/gradient_button.dart';
 import '../../core/widgets/section_card.dart';
+import '../../core/widgets/staggered_entrance.dart';
 
 class CleanerScreen extends ConsumerStatefulWidget {
   const CleanerScreen({super.key});
@@ -339,302 +341,341 @@ class _CleanerScreenState extends ConsumerState<CleanerScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+          padding: const EdgeInsets.fromLTRB(
+            20,
+            14,
+            20,
+            AppSpacing.floatingNavClearance,
+          ),
           children: [
-            // Header row
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.t('app_name'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.headlineMedium,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.t('app_tagline'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                InkWell(
-                  borderRadius: AppRadius.pillAll,
-                  onTap: _boostVolume,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
+            // Top App Bar: crisp 30x30 rounded app icon + SonicClear title on left, subtle volume pill on right
+            StaggeredEntrance(
+              index: 0,
+              child: Row(
+                children: [
+                  Container(
+                    width: 30,
+                    height: 30,
                     decoration: BoxDecoration(
-                      color: _volume.isOptimal
-                          ? AppColors.successSoft
-                          : AppColors.warningSoft,
-                      borderRadius: AppRadius.pillAll,
+                      borderRadius: AppRadius.iconAll,
                       border: Border.all(
-                        color: _volume.isOptimal
-                            ? AppColors.success.withValues(alpha: 0.35)
-                            : AppColors.warning.withValues(alpha: 0.4),
+                        color: AppColors.border,
+                        width: 1,
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          _volume.isOptimal
-                              ? Icons.volume_up_rounded
-                              : Icons.volume_down_rounded,
-                          size: 16,
-                          color: _volume.isOptimal
-                              ? AppColors.success
-                              : AppColors.warning,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          '${_volume.percent}%',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            fontFeatures: AppTypography.tabular,
-                            color: _volume.isOptimal
-                                ? AppColors.success
-                                : AppColors.warning,
-                          ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x140891B2),
+                          blurRadius: 8,
+                          offset: Offset(0, 2),
                         ),
                       ],
                     ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Top Earpiece vs Bottom Main Speaker segmented switcher
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceMuted,
-                borderRadius: AppRadius.mdAll,
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Row(
-                children: [
-                  _SpeakerSegment(
-                    label: l10n.t('speaker_bottom'),
-                    icon: Icons.speaker_rounded,
-                    selected: _target == SpeakerTarget.bottom,
-                    onTap: () {
-                      if (_isCleaning) return;
-                      setState(() => _target = SpeakerTarget.bottom);
-                    },
-                  ),
-                  _SpeakerSegment(
-                    label: l10n.t('speaker_top'),
-                    icon: Icons.hearing_rounded,
-                    selected: _target == SpeakerTarget.top,
-                    onTap: () {
-                      if (_isCleaning) return;
-                      setState(() => _target = SpeakerTarget.top);
-                    },
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Authored centerpiece wave ring
-            Center(
-              child: AcousticWaveRing(
-                isActive: _isCleaning,
-                progress: _progress,
-                frequencyHz: _isCleaning
-                    ? _frequency
-                    : (_selectedMode == CleaningMode.dustRemove ? 420 : 165),
-                amplitude: _amplitude,
-                statusLabel: _isCleaning
-                    ? '${_remainingSec}s remaining'
-                    : l10n.t(_selectedMode.titleKey),
-                actionLabel: _isCleaning
-                    ? l10n.t('stop_clean')
-                    : l10n.t('start_clean'),
-                onTap: _toggleCleaning,
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Primary action button
-            ElevatedButton.icon(
-              onPressed: _toggleCleaning,
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    _isCleaning ? AppColors.danger : AppColors.primary,
-                minimumSize: const Size.fromHeight(54),
-              ),
-              icon: Icon(
-                _isCleaning ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                size: 22,
-              ),
-              label: Text(
-                _isCleaning ? l10n.t('stop_clean') : l10n.t('start_clean'),
-              ),
-            ),
-
-            // Sound safety warning card (controlled from Settings)
-            if (prefs.safetyWarningEnabled) ...[
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceTinted.withValues(alpha: 0.55),
-                  borderRadius: AppRadius.mdAll,
-                  border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.3),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.screen_rotation_alt_rounded,
-                      color: AppColors.primaryDark,
-                      size: 20,
+                    clipBehavior: Clip.antiAlias,
+                    child: Image.asset(
+                      'assets/icon/app_icon.png',
+                      fit: BoxFit.cover,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l10n.t('app_name'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.titleLarge.copyWith(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.35,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  InkWell(
+                    borderRadius: AppRadius.pillAll,
+                    onTap: _boostVolume,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _volume.isOptimal
+                            ? AppColors.successSoft
+                            : AppColors.warningSoft,
+                        borderRadius: AppRadius.pillAll,
+                        border: Border.all(
+                          color: _volume.isOptimal
+                              ? AppColors.success.withValues(alpha: 0.35)
+                              : AppColors.warning.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            l10n.t('safety_title'),
-                            style: AppTypography.bodyMedium.copyWith(
-                              color: AppColors.inkPrimary,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          Icon(
+                            _volume.isOptimal
+                                ? Icons.volume_up_rounded
+                                : Icons.volume_down_rounded,
+                            size: 16,
+                            color: _volume.isOptimal
+                                ? AppColors.successDark
+                                : AppColors.warningDark,
                           ),
+                          const SizedBox(width: 5),
                           Text(
-                            l10n.t('safety_body'),
-                            style: AppTypography.bodySmall.copyWith(
-                              color: AppColors.inkSecondary,
+                            '${_volume.percent}%',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: AppTypography.tabular,
+                              color: _volume.isOptimal
+                                  ? AppColors.successDark
+                                  : AppColors.warningDark,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    if (!_volume.isOptimal) ...[
-                      const SizedBox(width: 8),
-                      TextButton(
-                        onPressed: _boostVolume,
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: Text(l10n.t('volume_boost')),
-                      ),
-                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            // Top Earpiece vs Bottom Main Speaker segmented switcher
+            StaggeredEntrance(
+              index: 1,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceMuted,
+                  borderRadius: AppRadius.mdAll,
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Row(
+                  children: [
+                    _SpeakerSegment(
+                      label: l10n.t('speaker_bottom'),
+                      icon: Icons.speaker_rounded,
+                      selected: _target == SpeakerTarget.bottom,
+                      onTap: () {
+                        if (_isCleaning) return;
+                        setState(() => _target = SpeakerTarget.bottom);
+                      },
+                    ),
+                    _SpeakerSegment(
+                      label: l10n.t('speaker_top'),
+                      icon: Icons.hearing_rounded,
+                      selected: _target == SpeakerTarget.top,
+                      onTap: () {
+                        if (_isCleaning) return;
+                        setState(() => _target = SpeakerTarget.top);
+                      },
+                    ),
                   ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 22),
+
+            // Authored centerpiece wave ring
+            StaggeredEntrance(
+              index: 2,
+              child: Center(
+                child: AcousticWaveRing(
+                  isActive: _isCleaning,
+                  progress: _progress,
+                  frequencyHz: _isCleaning
+                      ? _frequency
+                      : (_selectedMode == CleaningMode.dustRemove ? 420 : 165),
+                  amplitude: _amplitude,
+                  statusLabel: _isCleaning
+                      ? '${_remainingSec}s remaining'
+                      : l10n.t(_selectedMode.titleKey),
+                  actionLabel: _isCleaning
+                      ? l10n.t('stop_clean')
+                      : l10n.t('start_clean'),
+                  onTap: _toggleCleaning,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // Primary Gradient CTA button
+            StaggeredEntrance(
+              index: 3,
+              child: GradientButton(
+                onPressed: _toggleCleaning,
+                gradient: _isCleaning ? AppGradients.stop : AppGradients.brand,
+                icon:
+                    _isCleaning ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                label:
+                    _isCleaning ? l10n.t('stop_clean') : l10n.t('start_clean'),
+              ),
+            ),
+
+            // Sound safety warning card (Warm Amber status accent)
+            if (prefs.safetyWarningEnabled) ...[
+              const SizedBox(height: 16),
+              StaggeredEntrance(
+                index: 4,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _volume.isOptimal
+                        ? AppColors.surfaceTinted.withValues(alpha: 0.55)
+                        : AppColors.warningSoft.withValues(alpha: 0.65),
+                    borderRadius: AppRadius.mdAll,
+                    border: Border.all(
+                      color: _volume.isOptimal
+                          ? AppColors.primary.withValues(alpha: 0.25)
+                          : AppColors.warning.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.screen_rotation_alt_rounded,
+                        color: _volume.isOptimal
+                            ? AppColors.primaryDark
+                            : AppColors.warningDark,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.t('safety_title'),
+                              style: AppTypography.bodyMedium.copyWith(
+                                color: AppColors.inkPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              l10n.t('safety_body'),
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.inkSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (!_volume.isOptimal) ...[
+                        const SizedBox(width: 8),
+                        TextButton(
+                          onPressed: _boostVolume,
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.warningDark,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(l10n.t('volume_boost')),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
             ],
             const SizedBox(height: 20),
 
-            // Mode selector grid (flat cards, single border, no nested boxes)
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: CleaningMode.values.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                mainAxisExtent: 120,
-              ),
-              itemBuilder: (context, index) {
-                final mode = CleaningMode.values[index];
-                final isSelected = _selectedMode == mode;
-                final isLocked = mode.requiresRewardedUnlock &&
-                    !storage.isRewardedFeatureUnlocked(mode.id);
+            // Mode selector grid (20dp modern interactive cards with gradient icon badges)
+            StaggeredEntrance(
+              index: 5,
+              child: GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: CleaningMode.values.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  mainAxisExtent: 124,
+                ),
+                itemBuilder: (context, index) {
+                  final mode = CleaningMode.values[index];
+                  final isSelected = _selectedMode == mode;
+                  final isLocked = mode.requiresRewardedUnlock &&
+                      !storage.isRewardedFeatureUnlocked(mode.id);
 
-                return SectionCard(
-                  highlighted: isSelected,
-                  padding: const EdgeInsets.all(14),
-                  onTap: () {
-                    if (_isCleaning) return;
-                    setState(() {
-                      _selectedMode = mode;
-                      _remainingSec = mode.durationSeconds;
-                    });
-                  },
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            mode.icon,
-                            size: 22,
-                            color: isSelected
-                                ? AppColors.primaryDark
-                                : AppColors.primary,
-                          ),
-                          const Spacer(),
-                          if (isLocked)
-                            const Icon(
-                              Icons.lock_outline_rounded,
-                              size: 16,
-                              color: AppColors.accent,
-                            )
-                          else
+                  return SectionCard(
+                    highlighted: isSelected,
+                    padding: const EdgeInsets.all(14),
+                    onTap: () {
+                      if (_isCleaning) return;
+                      setState(() {
+                        _selectedMode = mode;
+                        _remainingSec = mode.durationSeconds;
+                      });
+                    },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            GradientIconBadge(
+                              icon: mode.icon,
+                              size: 36,
+                              iconSize: 19,
+                              active: isSelected,
+                            ),
+                            const Spacer(),
+                            if (isLocked)
+                              const Icon(
+                                Icons.lock_outline_rounded,
+                                size: 16,
+                                color: AppColors.accent,
+                              )
+                            else
+                              Text(
+                                '${mode.durationSeconds}s',
+                                style: AppTypography.bodySmall.copyWith(
+                                  fontFeatures: AppTypography.tabular,
+                                  color: isSelected
+                                      ? AppColors.primaryDark
+                                      : AppColors.inkTertiary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                          ],
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
-                              '${mode.durationSeconds}s',
-                              style: AppTypography.bodySmall.copyWith(
-                                fontFeatures: AppTypography.tabular,
-                                color: isSelected
-                                    ? AppColors.primaryDark
-                                    : AppColors.inkTertiary,
+                              l10n.t(mode.titleKey),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.titleMedium.copyWith(
+                                fontSize: 15,
                               ),
                             ),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.t(mode.titleKey),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.titleMedium.copyWith(
-                              fontSize: 15,
+                            const SizedBox(height: 2),
+                            Text(
+                              mode.freqRangeLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.bodySmall.copyWith(
+                                fontFeatures: AppTypography.tabular,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            mode.freqRangeLabel,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySmall.copyWith(
-                              fontFeatures: AppTypography.tabular,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                );
-              },
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
           ],
         ),

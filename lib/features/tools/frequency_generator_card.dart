@@ -8,6 +8,7 @@ import '../../core/services/audio_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/gradient_button.dart';
 import '../../core/widgets/section_card.dart';
 
 /// Manual Frequency Generator with smooth logarithmic slider (20 Hz - 20,000 Hz),
@@ -260,19 +261,12 @@ class _FrequencyGeneratorCardState
           ),
           const SizedBox(height: 12),
 
-          ElevatedButton.icon(
+          GradientButton(
             onPressed: _togglePlayback,
-            style: ElevatedButton.styleFrom(
-              backgroundColor:
-                  _isPlaying ? AppColors.danger : AppColors.accent,
-            ),
-            icon: Icon(
-              _isPlaying ? Icons.stop_rounded : Icons.graphic_eq_rounded,
-              size: 20,
-            ),
-            label: Text(
-              _isPlaying ? l10n.t('stop_tone') : l10n.t('play_tone'),
-            ),
+            gradient: _isPlaying ? AppGradients.stop : AppGradients.brand,
+            icon: _isPlaying ? Icons.stop_rounded : Icons.graphic_eq_rounded,
+            label: _isPlaying ? l10n.t('stop_tone') : l10n.t('play_tone'),
+            height: 50,
           ),
         ],
       ),

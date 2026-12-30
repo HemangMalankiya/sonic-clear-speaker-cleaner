@@ -15,6 +15,7 @@ class StorageService {
   static const String _keyReminder = 'weeklyReminderEnabled';
   static const String _keyHistory = 'cleaningHistoryJson';
   static const String _keyCompletedSessions = 'completedCleanSessions';
+  static const String _keyCompletedToolActions = 'completedToolActions';
   static const String _keyLastInterstitialMs = 'lastInterstitialShownMs';
   static const String _keyLastAppOpenMs = 'lastAppOpenShownMs';
   static const String _keyUnlockPrefix = 'rewardedUnlock_';
@@ -49,6 +50,13 @@ class StorageService {
   Future<int> incrementCompletedSessions() async {
     final next = completedSessions + 1;
     await _prefs.setInt(_keyCompletedSessions, next);
+    return next;
+  }
+
+  int get completedToolActions => _prefs.getInt(_keyCompletedToolActions) ?? 0;
+  Future<int> incrementCompletedToolActions() async {
+    final next = completedToolActions + 1;
+    await _prefs.setInt(_keyCompletedToolActions, next);
     return next;
   }
 

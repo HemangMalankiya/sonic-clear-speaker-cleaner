@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
-/// Clean flat white surface card with crisp border and delicate offset shadow.
-/// Never nest a SectionCard inside another SectionCard.
-class SectionCard extends StatelessWidget {
+/// Modern flat elevated white card (20dp radius) with optional subtle scale-on-tap
+/// micro-animation, soft gradient tint when highlighted, and crisp 1px border.
+class SectionCard extends StatefulWidget {
   const SectionCard({
     super.key,
     required this.child,
@@ -20,39 +20,60 @@ class SectionCard extends StatelessWidget {
   final bool highlighted;
 
   @override
+  State<SectionCard> createState() => _SectionCardState();
+}
+
+class _SectionCardState extends State<SectionCard> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (widget.onTap == null || _pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final decoration = BoxDecoration(
-      color: highlighted ? AppColors.surfaceTinted.withValues(alpha: 0.45) : AppColors.surface,
+      color: widget.highlighted ? null : AppColors.surface,
+      gradient: widget.highlighted ? AppGradients.softTint : null,
       borderRadius: AppRadius.lgAll,
       border: Border.all(
-        color: highlighted ? AppColors.primary : AppColors.border,
-        width: highlighted ? 1.5 : 1,
+        color: widget.highlighted ? AppColors.primary : AppColors.border,
+        width: widget.highlighted ? 1.5 : 1,
       ),
       boxShadow: AppShadows.card,
     );
 
-    if (onTap != null) {
-      return Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
+    final content = AnimatedScale(
+      scale: _pressed ? 0.975 : 1.0,
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.easeOutCubic,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        decoration: decoration,
+        child: Material(
+          type: MaterialType.transparency,
           borderRadius: AppRadius.lgAll,
-          child: Ink(
-            decoration: decoration,
-            child: Padding(padding: padding, child: child),
-          ),
+          clipBehavior: Clip.antiAlias,
+          child: widget.onTap != null
+              ? InkWell(
+                  onTap: widget.onTap,
+                  onHighlightChanged: _setPressed,
+                  borderRadius: AppRadius.lgAll,
+                  child: Padding(
+                    padding: widget.padding,
+                    child: widget.child,
+                  ),
+                )
+              : Padding(
+                  padding: widget.padding,
+                  child: widget.child,
+                ),
         ),
-      );
-    }
-
-    return Container(
-      decoration: decoration,
-      child: Material(
-        type: MaterialType.transparency,
-        borderRadius: AppRadius.lgAll,
-        clipBehavior: Clip.antiAlias,
-        child: Padding(padding: padding, child: child),
       ),
     );
+
+    return content;
   }
 }

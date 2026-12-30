@@ -10,7 +10,9 @@ import '../../core/services/app_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/gradient_button.dart';
 import '../../core/widgets/section_card.dart';
+import '../../core/widgets/staggered_entrance.dart';
 import '../language/language_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -55,118 +57,140 @@ class SettingsScreen extends ConsumerWidget {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+          padding: const EdgeInsets.fromLTRB(
+            20,
+            14,
+            20,
+            AppSpacing.floatingNavClearance,
+          ),
           children: [
-            Text(l10n.t('settings_title'), style: AppTypography.headlineMedium),
+            StaggeredEntrance(
+              index: 0,
+              child: Text(
+                l10n.t('settings_title'),
+                style: AppTypography.headlineMedium,
+              ),
+            ),
             const SizedBox(height: 18),
 
             // Preferences section
-            SectionCard(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                children: [
-                  _SettingsTile(
-                    icon: Icons.translate_rounded,
-                    title: l10n.t('setting_language'),
-                    subtitle: '${currentLang.nativeName} (${currentLang.name})',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            const LanguageScreen(isFirstTimeFlow: false),
+            StaggeredEntrance(
+              index: 1,
+              child: SectionCard(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  children: [
+                    _SettingsTile(
+                      icon: Icons.translate_rounded,
+                      title: l10n.t('setting_language'),
+                      subtitle:
+                          '${currentLang.nativeName} (${currentLang.name})',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              const LanguageScreen(isFirstTimeFlow: false),
+                        ),
                       ),
                     ),
-                  ),
-                  const Divider(height: 1, indent: 64),
-                  _SwitchSettingsTile(
-                    icon: Icons.vibration_rounded,
-                    title: l10n.t('setting_haptic'),
-                    subtitle: l10n.t('setting_haptic_sub'),
-                    value: prefs.hapticEnabled,
-                    onChanged: (val) =>
-                        ref.read(appPreferencesProvider.notifier).setHaptic(val),
-                  ),
-                  const Divider(height: 1, indent: 64),
-                  _SwitchSettingsTile(
-                    icon: Icons.shield_outlined,
-                    title: l10n.t('setting_safety'),
-                    subtitle: l10n.t('setting_safety_sub'),
-                    value: prefs.safetyWarningEnabled,
-                    onChanged: (val) => ref
-                        .read(appPreferencesProvider.notifier)
-                        .setSafetyWarning(val),
-                  ),
-                ],
+                    const Divider(height: 1, indent: 68),
+                    _SwitchSettingsTile(
+                      icon: Icons.vibration_rounded,
+                      title: l10n.t('setting_haptic'),
+                      subtitle: l10n.t('setting_haptic_sub'),
+                      value: prefs.hapticEnabled,
+                      onChanged: (val) => ref
+                          .read(appPreferencesProvider.notifier)
+                          .setHaptic(val),
+                    ),
+                    const Divider(height: 1, indent: 68),
+                    _SwitchSettingsTile(
+                      icon: Icons.shield_outlined,
+                      title: l10n.t('setting_safety'),
+                      subtitle: l10n.t('setting_safety_sub'),
+                      value: prefs.safetyWarningEnabled,
+                      onChanged: (val) => ref
+                          .read(appPreferencesProvider.notifier)
+                          .setSafetyWarning(val),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 16),
 
             // Support & legal section (100% free, ads-supported — no IAP)
-            SectionCard(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                children: [
-                  _SettingsTile(
-                    icon: Icons.star_outline_rounded,
-                    title: l10n.t('setting_rate'),
-                    subtitle: 'Google Play Store',
-                    onTap: () => _openUrl(context, AdConfig.playStoreUrl),
-                  ),
-                  const Divider(height: 1, indent: 64),
-                  _SettingsTile(
-                    icon: Icons.share_outlined,
-                    title: l10n.t('setting_share'),
-                    subtitle: l10n.t('app_tagline'),
-                    onTap: _shareApp,
-                  ),
-                  const Divider(height: 1, indent: 64),
-                  _SettingsTile(
-                    icon: Icons.privacy_tip_outlined,
-                    title: l10n.t('setting_privacy'),
-                    subtitle: 'Data safety & ad consent info',
-                    onTap: () => _openUrl(context, AdConfig.privacyPolicyUrl),
-                  ),
-                ],
+            StaggeredEntrance(
+              index: 2,
+              child: SectionCard(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  children: [
+                    _SettingsTile(
+                      icon: Icons.star_outline_rounded,
+                      title: l10n.t('setting_rate'),
+                      subtitle: 'Google Play Store',
+                      onTap: () => _openUrl(context, AdConfig.playStoreUrl),
+                    ),
+                    const Divider(height: 1, indent: 68),
+                    _SettingsTile(
+                      icon: Icons.share_outlined,
+                      title: l10n.t('setting_share'),
+                      subtitle: l10n.t('app_tagline'),
+                      onTap: _shareApp,
+                    ),
+                    const Divider(height: 1, indent: 68),
+                    _SettingsTile(
+                      icon: Icons.privacy_tip_outlined,
+                      title: l10n.t('setting_privacy'),
+                      subtitle: 'Data safety & ad consent info',
+                      onTap: () => _openUrl(context, AdConfig.privacyPolicyUrl),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 16),
 
             // About footer card with uploaded app icon
-            SectionCard(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: AppRadius.smAll,
-                    child: Image.asset(
-                      'assets/icon/app_icon.png',
-                      width: 46,
-                      height: 46,
-                      fit: BoxFit.cover,
+            StaggeredEntrance(
+              index: 3,
+              child: SectionCard(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: AppRadius.smAll,
+                      child: Image.asset(
+                        'assets/icon/app_icon.png',
+                        width: 46,
+                        height: 46,
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'SonicClear: Speaker & Water Eject',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              AppTypography.titleMedium.copyWith(fontSize: 15),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'v1.0.1 (2)   ${AdConfig.packageName}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodySmall,
-                        ),
-                      ],
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'SonicClear: Speaker & Water Eject',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.titleMedium
+                                .copyWith(fontSize: 15),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'v1.0.2 (3)   ${AdConfig.packageName}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
@@ -194,15 +218,7 @@ class _SettingsTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: AppColors.surfaceMuted,
-          borderRadius: AppRadius.smAll,
-        ),
-        child: Icon(icon, size: 20, color: AppColors.primaryDark),
-      ),
+      leading: GradientIconBadge(icon: icon, size: 38, iconSize: 19),
       title: Text(
         title,
         maxLines: 1,
@@ -242,15 +258,7 @@ class _SwitchSettingsTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      leading: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: AppColors.surfaceMuted,
-          borderRadius: AppRadius.smAll,
-        ),
-        child: Icon(icon, size: 20, color: AppColors.primaryDark),
-      ),
+      leading: GradientIconBadge(icon: icon, size: 38, iconSize: 19),
       title: Text(
         title,
         maxLines: 1,

@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sonic_clear/app.dart';
 import 'package:sonic_clear/core/localization/app_localizations.dart';
@@ -42,7 +42,7 @@ void main() {
     expect(decoded.first.durationSeconds, 30);
   });
 
-  test('StorageService manages first-time flag, language, and rewarded unlocks',
+  test('StorageService manages first-time flag, counters, and rewarded unlocks',
       () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -54,10 +54,12 @@ void main() {
     await storage.setSelectedLanguage('hi');
     await storage.setFirstTimeCompleted();
     await storage.unlockRewardedFeature('ultra_clean');
+    final actions = await storage.incrementCompletedToolActions();
 
     expect(storage.isFirstTimeUser, isFalse);
     expect(storage.selectedLanguage, 'hi');
     expect(storage.isRewardedFeatureUnlocked('ultra_clean'), isTrue);
+    expect(actions, 1);
   });
 
   testWidgets('Splash -> Onboarding renders cleanly on compact 360x640 screen',
@@ -89,7 +91,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('MainShell 4 tabs render without overflow at 360x640 (German) and exclude IAP',
+  testWidgets(
+      'MainShell floating nav bar & 4 tabs render without overflow at 360x640 (German) and exclude IAP',
       (tester) async {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1.0;
@@ -114,27 +117,28 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1700));
-    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pump(const Duration(milliseconds: 500));
 
-    // Tab 0: Clean
+    // Tab 0: Clean (Home Top Bar displays SonicClear + active pill shows Reinigen)
+    expect(find.text('SonicClear'), findsOneWidget);
     expect(find.text('Reinigen'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     // Tab 1: Tools
-    await tester.tap(find.text('Tools'));
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.byIcon(Icons.tune_rounded).last);
+    await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('Manuell & Tools'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     // Tab 2: History
-    await tester.tap(find.text('Verlauf'));
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.byIcon(Icons.history_rounded).last);
+    await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('Verlauf & Tipps'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     // Tab 3: Settings (confirm 100% ads-only — no Remove Ads / IAP row)
-    await tester.tap(find.text('Einstellungen'));
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.byIcon(Icons.settings_outlined).last);
+    await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('Werbung entfernen'), findsNothing);
     expect(tester.takeException(), isNull);
   });

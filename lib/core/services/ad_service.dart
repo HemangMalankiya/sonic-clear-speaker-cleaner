@@ -105,20 +105,29 @@ class AdService {
   }
 
   /// Shows interstitial ONLY after a completed cleaning session and ONLY when
-  /// both session-interval and cooldown caps allow it.
+  /// cooldown cap (90–120s) allows it. Never on launch, back press, or mid-clean.
   Future<void> maybeShowInterstitialAfterCleaning() async {
     final sessions = await _storage.incrementCompletedSessions();
+    final matchesInterval = sessions % AdConfig.interstitialEveryNCleans == 0;
+    if (!matchesInterval) return;
+    await _tryShowInterstitial();
+  }
+
+  /// Shows interstitial after every 2nd completed tool action if cooldown passed.
+  Future<void> maybeShowInterstitialAfterTool() async {
+    final actions = await _storage.incrementCompletedToolActions();
+    final matchesInterval =
+        actions % AdConfig.interstitialEveryNToolActions == 0;
+    if (!matchesInterval) return;
+    await _tryShowInterstitial();
+  }
+
+  Future<void> _tryShowInterstitial() async {
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     final elapsedSec = (nowMs - _storage.lastInterstitialShownMs) / 1000.0;
-
-    final matchesInterval =
-        sessions % AdConfig.interstitialEveryNSessions == 0;
     final cooldownPassed = elapsedSec >= AdConfig.interstitialCooldownSeconds;
 
-    if (!matchesInterval ||
-        !cooldownPassed ||
-        _isShowingFullScreenAd ||
-        _interstitialAd == null) {
+    if (!cooldownPassed || _isShowingFullScreenAd || _interstitialAd == null) {
       if (_interstitialAd == null) preloadInterstitial();
       return;
     }
