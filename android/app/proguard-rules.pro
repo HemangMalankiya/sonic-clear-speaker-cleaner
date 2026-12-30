@@ -15,6 +15,11 @@
 -dontwarn com.google.android.gms.ads.**
 -dontwarn com.google.errorprone.annotations.**
 
+# Optional Flutter deferred components (not used by this app)
+-dontwarn com.google.android.play.core.splitcompat.**
+-dontwarn com.google.android.play.core.splitinstall.**
+-dontwarn com.google.android.play.core.tasks.**
+
 # Keep attributes for reflection/annotations
 -keepattributes *Annotation*
 -keepattributes Signature
