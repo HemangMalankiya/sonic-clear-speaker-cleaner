@@ -13,8 +13,9 @@ class AppSpacing {
   static const double xxl = 32;
   static const double xxxl = 48;
 
-  /// Generous scroll bottom clearance so content never hides behind the floating nav bar.
-  static const double floatingNavClearance = 98;
+  /// Generous scroll bottom clearance so content never hides behind the compact
+  /// banner ad + floating pill nav bar dock.
+  static const double floatingNavClearance = 158;
 
   static const EdgeInsets screenPadding = EdgeInsets.symmetric(horizontal: 20);
   static const EdgeInsets cardPadding = EdgeInsets.all(16);

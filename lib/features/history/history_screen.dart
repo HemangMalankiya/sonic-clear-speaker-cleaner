@@ -7,8 +7,8 @@ import '../../core/services/app_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/banner_ad_slot.dart';
 import '../../core/widgets/gradient_button.dart';
-import '../../core/widgets/native_ad_card.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/staggered_entrance.dart';
 
@@ -254,12 +254,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 );
               }),
 
-            const SizedBox(height: 16),
+            // Clean inline banner card between Cleaning Log and Recovery Tips
+            const BannerAdSlot.inlineCard(
+              key: ValueKey('inline_history_banner'),
+              horizontalPadding: 20,
+              verticalMargin: 14,
+            ),
 
-            // Clean, design-matched Native Ad (Medium Card) inside scrollable History list
-            const NativeAdCard(),
-
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             Text(l10n.t('tips_title'), style: AppTypography.titleLarge),
             const SizedBox(height: 10),
             ..._tips.map((tip) {

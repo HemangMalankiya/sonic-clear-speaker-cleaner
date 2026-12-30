@@ -10,6 +10,7 @@ import '../../core/services/app_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/banner_ad_slot.dart';
 import '../../core/widgets/gradient_button.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/staggered_entrance.dart';
@@ -210,7 +211,13 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
             const SizedBox(height: 16),
 
             const StaggeredEntrance(index: 2, child: StereoTestCard()),
-            const SizedBox(height: 22),
+
+            const BannerAdSlot.inlineCard(
+              key: ValueKey('inline_tools_banner'),
+              horizontalPadding: 20,
+              verticalMargin: 14,
+            ),
+            const SizedBox(height: 10),
 
             StaggeredEntrance(
               index: 3,

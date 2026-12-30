@@ -122,25 +122,77 @@ void main() {
     // Tab 0: Clean (Home Top Bar displays SonicClear + active pill shows Reinigen)
     expect(find.text('SonicClear'), findsOneWidget);
     expect(find.text('Reinigen'), findsOneWidget);
+    expect(find.byKey(const ValueKey('bottom_dock_banner')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('inline_clean_banner'), skipOffstage: false),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
 
-    // Tab 1: Tools
+    // Tab 1: Tools (inline banner sits below StereoTestCard inside lazy ListView)
     await tester.tap(find.byIcon(Icons.tune_rounded).last);
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('Manuell & Tools'), findsOneWidget);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -450));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(
+      find.byKey(const ValueKey('inline_tools_banner'), skipOffstage: false),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
 
     // Tab 2: History
     await tester.tap(find.byIcon(Icons.history_rounded).last);
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('Verlauf & Tipps'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('inline_history_banner'), skipOffstage: false),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
 
     // Tab 3: Settings (confirm 100% ads-only — no Remove Ads / IAP row)
     await tester.tap(find.byIcon(Icons.settings_outlined).last);
     await tester.pump(const Duration(milliseconds: 350));
+    expect(
+      find.byKey(const ValueKey('inline_settings_banner'), skipOffstage: false),
+      findsOneWidget,
+    );
     expect(find.text('Werbung entfernen'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Zero overflow on tall 20:9 phone (412x915) and tablet (800x1280)',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'isFirstTimeUser': false,
+      'selectedLanguage': 'en',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final storage = StorageService(prefs);
+
+    for (final screenSize in const [Size(412, 915), Size(800, 1280)]) {
+      tester.view.physicalSize = screenSize;
+      tester.view.devicePixelRatio = 1.0;
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            storageServiceProvider.overrideWithValue(storage),
+            adServiceProvider.overrideWithValue(_NoopAdService(storage)),
+          ],
+          child: const SonicClearApp(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1700));
+      await tester.pump(const Duration(milliseconds: 450));
+      expect(find.byKey(const ValueKey('bottom_dock_banner')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
   });
 }
 

@@ -8,7 +8,9 @@ class AdConfig {
 
   // Official Google Android Test Ad Unit IDs
   static const String androidBannerId =
-      'ca-app-pub-3940256099942544/9214589741'; // Anchored Adaptive Banner
+      'ca-app-pub-3940256099942544/9214589741'; // Adaptive Banner (inline/compact)
+  static const String androidStandardBannerId =
+      'ca-app-pub-3940256099942544/6300978111'; // Standard 320x50 Banner fallback
   static const String androidNativeId =
       'ca-app-pub-3940256099942544/2247696110'; // Native Advanced (Medium Card)
   static const String androidInterstitialId =

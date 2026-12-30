@@ -73,7 +73,7 @@ class _MainShellState extends ConsumerState<MainShell>
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.dark,
-        systemNavigationBarColor: AppColors.surface,
+        systemNavigationBarColor: AppColors.background,
         systemNavigationBarIconBrightness: Brightness.dark,
       ),
       child: PopScope(
@@ -91,47 +91,52 @@ class _MainShellState extends ConsumerState<MainShell>
                 index: _selectedIndex,
                 children: _pages,
               ),
-              // Detached floating pill navigation bar hovering cleanly above BannerAdSlot
+              // STRICT RULE: Compact banner ad sits cleanly ABOVE the floating bottom bar
+              // (10dp vertical gap handled inside BannerAdSlot.bottomDock when loaded).
+              // NEVER place any banner ad below the floating bottom navigation bar.
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
                 child: SafeArea(
                   top: false,
-                  child: FloatingNavBar(
-                    selectedIndex: _selectedIndex,
-                    onSelected: _onDestinationSelected,
-                    items: [
-                      FloatingNavItem(
-                        icon: Icons.water_drop_outlined,
-                        activeIcon: Icons.water_drop_rounded,
-                        label: l10n.t('nav_clean'),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const BannerAdSlot.bottomDock(
+                        key: ValueKey('bottom_dock_banner'),
                       ),
-                      FloatingNavItem(
-                        icon: Icons.tune_rounded,
-                        activeIcon: Icons.tune_rounded,
-                        label: l10n.t('nav_tools'),
-                      ),
-                      FloatingNavItem(
-                        icon: Icons.history_rounded,
-                        activeIcon: Icons.history_rounded,
-                        label: l10n.t('nav_history'),
-                      ),
-                      FloatingNavItem(
-                        icon: Icons.settings_outlined,
-                        activeIcon: Icons.settings_rounded,
-                        label: l10n.t('nav_settings'),
+                      FloatingNavBar(
+                        selectedIndex: _selectedIndex,
+                        onSelected: _onDestinationSelected,
+                        items: [
+                          FloatingNavItem(
+                            icon: Icons.water_drop_outlined,
+                            activeIcon: Icons.water_drop_rounded,
+                            label: l10n.t('nav_clean'),
+                          ),
+                          FloatingNavItem(
+                            icon: Icons.tune_rounded,
+                            activeIcon: Icons.tune_rounded,
+                            label: l10n.t('nav_tools'),
+                          ),
+                          FloatingNavItem(
+                            icon: Icons.history_rounded,
+                            activeIcon: Icons.history_rounded,
+                            label: l10n.t('nav_history'),
+                          ),
+                          FloatingNavItem(
+                            icon: Icons.settings_outlined,
+                            activeIcon: Icons.settings_rounded,
+                            label: l10n.t('nav_settings'),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
               ),
             ],
-          ),
-          // Anchored adaptive Banner Ad strictly separated below the floating dock inside SafeArea
-          bottomNavigationBar: const SafeArea(
-            top: false,
-            child: BannerAdSlot(),
           ),
         ),
       ),

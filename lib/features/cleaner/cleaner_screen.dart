@@ -13,6 +13,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/acoustic_wave_ring.dart';
+import '../../core/widgets/banner_ad_slot.dart';
 import '../../core/widgets/gradient_button.dart';
 import '../../core/widgets/section_card.dart';
 import '../../core/widgets/staggered_entrance.dart';
@@ -588,94 +589,138 @@ class _CleanerScreenState extends ConsumerState<CleanerScreen> {
             ],
             const SizedBox(height: 20),
 
-            // Mode selector grid (20dp modern interactive cards with gradient icon badges)
+            // Mode selector cards split cleanly by an inline Banner Ad card
             StaggeredEntrance(
               index: 5,
-              child: GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: CleaningMode.values.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  mainAxisExtent: 124,
-                ),
-                itemBuilder: (context, index) {
-                  final mode = CleaningMode.values[index];
-                  final isSelected = _selectedMode == mode;
-                  final isLocked = mode.requiresRewardedUnlock &&
-                      !storage.isRewardedFeatureUnlocked(mode.id);
-
-                  return SectionCard(
-                    highlighted: isSelected,
-                    padding: const EdgeInsets.all(14),
-                    onTap: () {
-                      if (_isCleaning) return;
-                      setState(() {
-                        _selectedMode = mode;
-                        _remainingSec = mode.durationSeconds;
-                      });
-                    },
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            GradientIconBadge(
-                              icon: mode.icon,
-                              size: 36,
-                              iconSize: 19,
-                              active: isSelected,
-                            ),
-                            const Spacer(),
-                            if (isLocked)
-                              const Icon(
-                                Icons.lock_outline_rounded,
-                                size: 16,
-                                color: AppColors.accent,
-                              )
-                            else
-                              Text(
-                                '${mode.durationSeconds}s',
-                                style: AppTypography.bodySmall.copyWith(
-                                  fontFeatures: AppTypography.tabular,
-                                  color: isSelected
-                                      ? AppColors.primaryDark
-                                      : AppColors.inkTertiary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                          ],
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildModeCard(
+                          CleaningMode.waterEject,
+                          l10n,
+                          storage,
                         ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.t(mode.titleKey),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.titleMedium.copyWith(
-                                fontSize: 15,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              mode.freqRangeLabel,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.bodySmall.copyWith(
-                                fontFeatures: AppTypography.tabular,
-                              ),
-                            ),
-                          ],
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildModeCard(
+                          CleaningMode.dustRemove,
+                          l10n,
+                          storage,
                         ),
-                      ],
-                    ),
-                  );
-                },
+                      ),
+                    ],
+                  ),
+                  const BannerAdSlot.inlineCard(
+                    key: ValueKey('inline_clean_banner'),
+                    horizontalPadding: 20,
+                    verticalMargin: 14,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildModeCard(
+                          CleaningMode.deepClean,
+                          l10n,
+                          storage,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildModeCard(
+                          CleaningMode.ultraClean,
+                          l10n,
+                          storage,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildModeCard(
+    CleaningMode mode,
+    AppLocalizations l10n,
+    dynamic storage,
+  ) {
+    final isSelected = _selectedMode == mode;
+    final isLocked = mode.requiresRewardedUnlock &&
+        !(storage.isRewardedFeatureUnlocked(mode.id) as bool);
+
+    return SizedBox(
+      height: 124,
+      child: SectionCard(
+        highlighted: isSelected,
+        padding: const EdgeInsets.all(14),
+        onTap: () {
+          if (_isCleaning) return;
+          setState(() {
+            _selectedMode = mode;
+            _remainingSec = mode.durationSeconds;
+          });
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                GradientIconBadge(
+                  icon: mode.icon,
+                  size: 36,
+                  iconSize: 19,
+                  active: isSelected,
+                ),
+                const Spacer(),
+                if (isLocked)
+                  const Icon(
+                    Icons.lock_outline_rounded,
+                    size: 16,
+                    color: AppColors.accent,
+                  )
+                else
+                  Text(
+                    '${mode.durationSeconds}s',
+                    style: AppTypography.bodySmall.copyWith(
+                      fontFeatures: AppTypography.tabular,
+                      color: isSelected
+                          ? AppColors.primaryDark
+                          : AppColors.inkTertiary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.t(mode.titleKey),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.titleMedium.copyWith(
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  mode.freqRangeLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodySmall.copyWith(
+                    fontFeatures: AppTypography.tabular,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
