@@ -13,8 +13,8 @@ class MainActivity : FlutterActivity() {
     private val audioEventsChannel = "com.lmdevops.sonicclear/audio_events"
     private val meterEventsChannel = "com.lmdevops.sonicclear/meter_events"
 
-    private lateinit var audioEngine: SonicAudioEngine
-    private lateinit var meterEngine: DecibelMeterEngine
+    private var audioEngine: SonicAudioEngine? = null
+    private var meterEngine: DecibelMeterEngine? = null
 
     private var audioEventSink: EventChannel.EventSink? = null
     private var meterEventSink: EventChannel.EventSink? = null
@@ -22,10 +22,12 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        audioEngine = SonicAudioEngine(applicationContext)
-        meterEngine = DecibelMeterEngine()
+        val audio = SonicAudioEngine(applicationContext)
+        val meter = DecibelMeterEngine()
+        audioEngine = audio
+        meterEngine = meter
 
-        audioEngine.setListener(object : SonicAudioEngine.TelemetryListener {
+        audio.setListener(object : SonicAudioEngine.TelemetryListener {
             override fun onUpdate(data: Map<String, Any>) {
                 audioEventSink?.success(data)
             }
@@ -43,7 +45,7 @@ class MainActivity : FlutterActivity() {
             }
         })
 
-        meterEngine.setListener(object : DecibelMeterEngine.MeterListener {
+        meter.setListener(object : DecibelMeterEngine.MeterListener {
             override fun onReading(data: Map<String, Any>) {
                 meterEventSink?.success(data)
             }
@@ -78,14 +80,14 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, audioControlChannel)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "getVolumeStatus" -> result.success(audioEngine.getVolumeStatus())
-                    "setOptimalVolume" -> result.success(audioEngine.setOptimalVolume())
+                    "getVolumeStatus" -> result.success(audio.getVolumeStatus())
+                    "setOptimalVolume" -> result.success(audio.setOptimalVolume())
                     "startSweepMode" -> {
                         val mode = call.argument<String>("mode") ?: "water_eject"
                         val duration = call.argument<Int>("durationSeconds") ?: 30
                         val target = call.argument<String>("outputTarget") ?: "bottom"
                         val vibrate = call.argument<Boolean>("vibrate") ?: true
-                        audioEngine.startSweepMode(mode, duration, target, vibrate)
+                        audio.startSweepMode(mode, duration, target, vibrate)
                         result.success(true)
                     }
                     "startManualTone" -> {
@@ -94,11 +96,11 @@ class MainActivity : FlutterActivity() {
                         val channel = call.argument<String>("channel") ?: "both"
                         val target = call.argument<String>("outputTarget") ?: "bottom"
                         val vibrate = call.argument<Boolean>("vibrate") ?: false
-                        audioEngine.startManualTone(freq, wave, channel, target, vibrate)
+                        audio.startManualTone(freq, wave, channel, target, vibrate)
                         result.success(true)
                     }
                     "updateManualParams" -> {
-                        audioEngine.updateManualParams(
+                        audio.updateManualParams(
                             frequency = call.argument<Double>("frequency"),
                             wave = call.argument<String>("waveform"),
                             channel = call.argument<String>("channel"),
@@ -110,16 +112,16 @@ class MainActivity : FlutterActivity() {
                     "startStereoTest" -> {
                         val channel = call.argument<String>("channel") ?: "left"
                         val freq = call.argument<Double>("frequency") ?: 440.0
-                        audioEngine.startStereoTest(channel, freq)
+                        audio.startStereoTest(channel, freq)
                         result.success(true)
                     }
                     "stopAudio" -> {
-                        audioEngine.stop()
+                        audio.stop()
                         result.success(true)
                     }
-                    "startDecibelMeter" -> result.success(meterEngine.start())
+                    "startDecibelMeter" -> result.success(meter.start())
                     "stopDecibelMeter" -> {
-                        meterEngine.stop()
+                        meter.stop()
                         result.success(true)
                     }
                     else -> result.notImplemented()
@@ -128,13 +130,15 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onPause() {
+        meterEngine?.stop()
         super.onPause()
-        meterEngine.stop()
     }
 
     override fun onDestroy() {
-        audioEngine.stop()
-        meterEngine.stop()
+        audioEngine?.stop()
+        meterEngine?.stop()
+        audioEventSink = null
+        meterEventSink = null
         super.onDestroy()
     }
 }

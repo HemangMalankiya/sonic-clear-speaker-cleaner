@@ -1,6 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
@@ -8,21 +10,37 @@ import 'core/services/app_providers.dart';
 import 'core/services/storage_service.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  runZonedGuarded(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
 
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-  ]);
+      FlutterError.onError = (FlutterErrorDetails details) {
+        FlutterError.presentError(details);
+        debugPrint('FlutterError: ${details.exceptionAsString()}');
+      };
 
-  final prefs = await SharedPreferences.getInstance();
-  final storage = StorageService(prefs);
+      try {
+        await SystemChrome.setPreferredOrientations([
+          DeviceOrientation.portraitUp,
+        ]);
+      } catch (e) {
+        debugPrint('Orientation lock skipped: $e');
+      }
 
-  runApp(
-    ProviderScope(
-      overrides: [
-        storageServiceProvider.overrideWithValue(storage),
-      ],
-      child: const SonicClearApp(),
-    ),
+      final prefs = await SharedPreferences.getInstance();
+      final storage = StorageService(prefs);
+
+      runApp(
+        ProviderScope(
+          overrides: [
+            storageServiceProvider.overrideWithValue(storage),
+          ],
+          child: const SonicClearApp(),
+        ),
+      );
+    },
+    (Object error, StackTrace stack) {
+      debugPrint('Uncaught zone error: $error\n$stack');
+    },
   );
 }
