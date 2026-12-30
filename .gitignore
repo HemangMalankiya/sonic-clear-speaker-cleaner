@@ -14,10 +14,12 @@ coverage/
 android/.gradle/
 android/local.properties
 android/key.properties
+key.properties
 android/app/*.jks
 android/app/*.keystore
 *.jks
 *.keystore
+keystore_credentials.txt
 
 # Misc
 .DS_Store

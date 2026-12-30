@@ -1,7 +1,7 @@
 name: sonic_clear
 description: "SonicClear: Speaker Cleaner, Water Eject & Sound Fixer Android utility."
 publish_to: 'none'
-version: 1.0.4+5
+version: 1.0.0+1
 
 environment:
   sdk: ^3.14.0
