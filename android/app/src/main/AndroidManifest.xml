@@ -17,10 +17,10 @@
         android:allowBackup="true"
         android:supportsRtl="true">
 
-        <!-- Production Google Mobile Ads Application ID for SonicClear -->
+        <!-- Official Google Test AdMob Application ID (Closed Testing build — no live IDs) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-2840730950289723~2836551204" />
+            android:value="ca-app-pub-3940256099942544~3347511713" />
 
         <activity
             android:name=".MainActivity"
